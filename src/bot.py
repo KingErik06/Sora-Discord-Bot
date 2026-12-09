@@ -1,6 +1,7 @@
 #Importações
 import os
 import discord
+from database import init_db
 from discord.ext import commands
 from dotenv import load_dotenv
 
@@ -14,6 +15,7 @@ intents.members = True
 
 class Sora(commands.Bot):
     async def setup_hook(self):
+        init_db()
         await self.load_extension("cogs.welcome")
 
 bot = Sora(command_prefix='!', intents=intents)
@@ -37,4 +39,3 @@ async def ping(interaction: discord.Interaction):
 
 
 bot.run(TOKEN)
-
