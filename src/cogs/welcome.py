@@ -11,8 +11,13 @@ class Welcome(commands.Cog):
     @commands.Cog.listener()
     async def on_member_join(self, member):
         server_id = member.guild.id
-        channel_id = db.get_welcome_channel(server_id)
-        if channel_id is None:
+        try:
+            channel_id = db.get_welcome_channel(server_id)
+            if channel_id is None:
+                return
+
+        except sqlite3.Error as error:
+            print(error)
             return
 
         print(f"Membro Novo! {member.name}.")
@@ -25,7 +30,14 @@ class Welcome(commands.Cog):
         url = avatar.url
         embed.set_thumbnail(url=url)
         embed.set_footer(text="Sora • Your community's little sky spirit.")
-        await channel.send(embed=embed)
+        try:
+            await channel.send(embed=embed)
+
+        except discord.Forbidden as error:
+            print(error)
+
+        except discord.HTTPException as error:
+            print(error)
 
 
     @app_commands.command()
