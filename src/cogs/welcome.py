@@ -52,9 +52,6 @@ class Welcome(commands.Cog):
         except discord.HTTPException as error:
             print(error)
 
-    def new_method(self):
-        raise
-
 
     @app_commands.command()
     @app_commands.guild_only()
