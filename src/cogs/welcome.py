@@ -35,6 +35,22 @@ class Welcome(commands.Cog):
         await interaction.response.send_message("Seu canal de Boas-Vindas foi registrado! UwU")
 
 
+    async def cog_app_command_error(self, interaction, error):
+        message = None
+        if isinstance(error, app_commands.MissingPermissions):
+            message = "Você não tem permissão para utilizar esse comando!"
 
+        elif isinstance(error, app_commands.CommandInvokeError):
+            print(error.original)
+            message = "Erro ao executar comando!"
+
+        if message is not None:
+            if interaction.response.is_done():
+                await interaction.followup.send(message, ephemeral=True)
+                        
+            else:
+                await interaction.response.send_message(message, ephemeral=True)
+        
+        
 async def setup(bot):
     await bot.add_cog(Welcome(bot))
