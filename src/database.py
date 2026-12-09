@@ -64,8 +64,3 @@ def get_welcome_channel(server_id):
             cursor.close()
         if connection is not None:
             connection.close()
-
-if __name__ == "__main__":
-    init_db()
-    set_welcome_channel(1177415381770588330, 1385320629879701514)
-    print(get_welcome_channel(1177415381770588330))
