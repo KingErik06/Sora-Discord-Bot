@@ -1,17 +1,18 @@
-#Importações
 import os
 import discord
 from database import init_db
 from discord.ext import commands
 from dotenv import load_dotenv
 
-#Variáveis
+
 load_dotenv()
 TOKEN = os.getenv("DISCORD_TOKEN")
+
 
 intents = discord.Intents.default()
 intents.message_content = True
 intents.members = True
+
 
 class Sora(commands.Bot):
     async def setup_hook(self):
@@ -19,6 +20,7 @@ class Sora(commands.Bot):
         await self.load_extension("cogs.welcome")
 
 bot = Sora(command_prefix='!', intents=intents)
+
 
 @bot.event
 async def on_ready():

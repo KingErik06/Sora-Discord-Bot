@@ -1,6 +1,6 @@
-#Importations:
 import discord
-from database import get_welcome_channel
+import database as db
+from discord import app_commands
 from discord.ext import commands
 
 class Welcome(commands.Cog):
@@ -10,7 +10,7 @@ class Welcome(commands.Cog):
     @commands.Cog.listener()
     async def on_member_join(self, member):
         server_id = member.guild.id
-        channel_id = get_welcome_channel(server_id)
+        channel_id = db.get_welcome_channel(server_id)
         if channel_id is None:
             return
 
@@ -25,6 +25,16 @@ class Welcome(commands.Cog):
         embed.set_thumbnail(url=url)
         embed.set_footer(text="Sora • Your community's little sky spirit.")
         await channel.send(embed=embed)
+
+
+    @app_commands.command()
+    @app_commands.guild_only()
+    @app_commands.checks.has_permissions(administrator=True)
+    async def set_welcome(self, interaction: discord.Interaction, channel: discord.TextChannel):
+        db.set_welcome_channel(interaction.guild_id, channel.id)
+        await interaction.response.send_message("Seu canal de Boas-Vindas foi registrado! UwU")
+
+
 
 async def setup(bot):
     await bot.add_cog(Welcome(bot))
