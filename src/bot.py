@@ -7,6 +7,8 @@ from dotenv import load_dotenv
 
 load_dotenv()
 TOKEN = os.getenv("DISCORD_TOKEN")
+if TOKEN is None:
+    raise RuntimeError("DISCORD_TOKEN não encontrado!")
 
 
 intents = discord.Intents.default()
@@ -18,19 +20,19 @@ class Sora(commands.Bot):
     async def setup_hook(self):
         init_db()
         await self.load_extension("cogs.welcome")
+        guild = discord.Object(id=1177415381770588330)
+        
+        self.tree.copy_global_to(guild=guild)
+        await self.tree.sync(guild=guild)
+    
+        self.tree.clear_commands(guild=None)
+        await self.tree.sync()
+        
 
 bot = Sora(command_prefix='!', intents=intents)
 
-
 @bot.event
 async def on_ready():
-    guild = discord.Object(id=1177415381770588330)
-
-    bot.tree.copy_global_to(guild=guild)
-    await bot.tree.sync(guild=guild)
-
-    bot.tree.clear_commands(guild=None)
-    await bot.tree.sync()
     print(f"Logged in as {bot.user}.")
  
 
