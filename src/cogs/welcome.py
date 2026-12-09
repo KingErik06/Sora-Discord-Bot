@@ -1,4 +1,5 @@
 import discord
+import sqlite3
 import database as db
 from discord import app_commands
 from discord.ext import commands
@@ -31,8 +32,15 @@ class Welcome(commands.Cog):
     @app_commands.guild_only()
     @app_commands.checks.has_permissions(administrator=True)
     async def set_welcome(self, interaction: discord.Interaction, channel: discord.TextChannel):
-        db.set_welcome_channel(interaction.guild_id, channel.id)
-        await interaction.response.send_message("Seu canal de Boas-Vindas foi registrado! UwU")
+        try:
+            db.set_welcome_channel(interaction.guild_id, channel.id)
+
+        except sqlite3.Error as error:
+            print(error)
+            await interaction.response.send_message(f"Erro! Canal de Boas-Vindas não registrado. ._.", ephemeral=True)
+
+        else:
+            await interaction.response.send_message("Seu canal de Boas-Vindas foi registrado! UwU")
 
 
     async def cog_app_command_error(self, interaction, error):
