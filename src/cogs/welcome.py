@@ -22,7 +22,20 @@ class Welcome(commands.Cog):
 
         print(f"Membro Novo! {member.name}.")
         channel = self.bot.get_channel(channel_id)
-        if channel is None:
+        try:
+            if channel is None:
+                channel = await self.bot.fetch_channel(channel_id)
+
+        except discord.NotFound as error:
+            print(error)
+            return
+
+        except discord.Forbidden as error:
+            print(error)
+            return
+
+        except discord.HTTPException as error:
+            print(error)
             return
         
         embed = discord.Embed(title="Welcome to the Sky!", description=f"Seja bem-vindo ao servidor, {member.name}", color=discord.Color(0xBBF3F9))
@@ -38,6 +51,9 @@ class Welcome(commands.Cog):
 
         except discord.HTTPException as error:
             print(error)
+
+    def new_method(self):
+        raise
 
 
     @app_commands.command()
