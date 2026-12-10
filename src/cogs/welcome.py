@@ -90,9 +90,9 @@ class Welcome(commands.Cog):
     @app_commands.checks.has_permissions(administrator=True)
     async def get_welcome(self, interaction: discord.Interaction):
         try:
-            channel = db.get_welcome_channel(interaction.guild_id)
-            if channel is not None:
-                await interaction.response.send_message(f"Canal de Boas-Vindas: <#{channel}>.", ephemeral=True)
+            channel_id = db.get_welcome_channel(interaction.guild_id)
+            if channel_id is not None:
+                await interaction.response.send_message(f"Canal de Boas-Vindas: <#{channel_id}>.", ephemeral=True)
             else:
                 await interaction.response.send_message(f"Não existe um canal de Boas-Vindas registrado.", ephemeral=True)
 
@@ -112,19 +112,27 @@ class Welcome(commands.Cog):
 
         except sqlite3.Error as error:
             print(error)
+            await interaction.response.send_message(
+                "Erro ao desativar as boas-vindas.",
+                ephemeral=True)
             return
-        
+
         else:
             if deleted:
-                await interaction.response.send_message("Boas-vindas desativadas!", ephemeral=True)
+                await interaction.response.send_message(
+                    "Boas-vindas desativadas!",
+                    ephemeral=True)
             else:
-                await interaction.response.send_message("Não existe uma configuração de boas-vindas neste servidor.", ephemeral=True)
+                await interaction.response.send_message(
+                    "Não existe uma configuração de boas-vindas neste servidor.",
+                    ephemeral=True)
 
 
     @commands.Cog.listener()
     async def on_member_remove(self, member):
         server_id = member.guild.id
-        try: 
+
+        try:
             channel_id = db.get_welcome_channel(server_id)
             if channel_id is None:
                 return
@@ -134,7 +142,9 @@ class Welcome(commands.Cog):
             return
 
         print("Membro saindo... ;-;")
+
         channel = self.bot.get_channel(channel_id)
+
         try:
             if channel is None:
                 channel = await self.bot.fetch_channel(channel_id)
