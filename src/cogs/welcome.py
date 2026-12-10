@@ -83,7 +83,26 @@ class Welcome(commands.Cog):
                         
             else:
                 await interaction.response.send_message(message, ephemeral=True)
+
+
+    @app_commands.command()
+    @app_commands.guild_only()
+    @app_commands.checks.has_permissions(administrator=True)
+    async def delete_welcome(self, interaction: discord.Interaction):
+        deleted = None
+        try:
+            deleted = db.delete_welcome_channel(interaction.guild_id)
+
+        except sqlite3.Error as error:
+            print(error)
+            return
         
+        else:
+            if deleted:
+                await interaction.response.send_message("Boas-vindas desativadas!", ephemeral=True)
+            else:
+                await interaction.response.send_message("Não existe uma configuração de boas-vindas neste servidor.", ephemeral=True)
+
         
 async def setup(bot):
     await bot.add_cog(Welcome(bot))
