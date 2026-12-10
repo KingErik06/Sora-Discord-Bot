@@ -12,19 +12,9 @@ class Welcome(commands.Cog):
     async def on_member_join(self, member):
         server_id = member.guild.id
         try:
-            channel_id = db.get_welcome_channel(server_id)
-            if channel_id is None:
-                return
-
-        except sqlite3.Error as error:
-            print(error)
-            return
-
-        print(f"Membro Novo! {member.name}.")
-        channel = self.bot.get_channel(channel_id)
-        try:
+            channel = await self.get_welcome_channel(server_id)
             if channel is None:
-                channel = await self.bot.fetch_channel(channel_id)
+                return
 
         except discord.NotFound as error:
             print(error)
@@ -37,6 +27,12 @@ class Welcome(commands.Cog):
         except discord.HTTPException as error:
             print(error)
             return
+
+        except sqlite3.Error as error:
+            print(error)
+            return
+
+        print(f"Membro Novo! {member.name}.")
         
         embed = discord.Embed(title="Welcome to the Sky!", description=f"Seja bem-vindo ao servidor, {member.name}", color=discord.Color(0xBBF3F9))
         avatar = member.display_avatar
@@ -133,21 +129,9 @@ class Welcome(commands.Cog):
         server_id = member.guild.id
 
         try:
-            channel_id = db.get_welcome_channel(server_id)
-            if channel_id is None:
-                return
-
-        except sqlite3.Error as error:
-            print(error)
-            return
-
-        print("Membro saindo... ;-;")
-
-        channel = self.bot.get_channel(channel_id)
-
-        try:
+            channel = await self.get_welcome_channel(server_id)
             if channel is None:
-                channel = await self.bot.fetch_channel(channel_id)
+                return
 
         except discord.NotFound as error:
             print(error)
@@ -160,6 +144,12 @@ class Welcome(commands.Cog):
         except discord.HTTPException as error:
             print(error)
             return
+
+        except sqlite3.Error as error:
+            print(error)
+            return
+
+        print("Membro saindo... ;-;")
 
         embed = discord.Embed(title="Até mais, membro!", description=f"Esperamos ver você novamente por aqui, {member.name}. 💙", color=discord.Color(0xBBF3F9))
         avatar = member.display_avatar
@@ -174,6 +164,21 @@ class Welcome(commands.Cog):
 
         except discord.HTTPException as error:
             print(error)
+
+
+    async def get_welcome_channel(self, server_id):
+        channel_id = db.get_welcome_channel(server_id)
+
+        if channel_id is None:
+            return None
+
+        channel = self.bot.get_channel(channel_id)
+
+        if channel is None:
+            channel = await self.bot.fetch_channel(channel_id)
+
+        return channel
+
 
 async def setup(bot):
     await bot.add_cog(Welcome(bot))
