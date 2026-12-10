@@ -120,6 +120,50 @@ class Welcome(commands.Cog):
             else:
                 await interaction.response.send_message("Não existe uma configuração de boas-vindas neste servidor.", ephemeral=True)
 
-        
+
+    @commands.Cog.listener()
+    async def on_member_remove(self, member):
+        server_id = member.guild.id
+        try: 
+            channel_id = db.get_welcome_channel(server_id)
+            if channel_id is None:
+                return
+
+        except sqlite3.Error as error:
+            print(error)
+            return
+
+        print("Membro saindo... ;-;")
+        channel = self.bot.get_channel(channel_id)
+        try:
+            if channel is None:
+                channel = await self.bot.fetch_channel(channel_id)
+
+        except discord.NotFound as error:
+            print(error)
+            return
+
+        except discord.Forbidden as error:
+            print(error)
+            return
+
+        except discord.HTTPException as error:
+            print(error)
+            return
+
+        embed = discord.Embed(title="Até mais, membro!", description=f"Esperamos ver você novamente por aqui, {member.name}. 💙", color=discord.Color(0xBBF3F9))
+        avatar = member.display_avatar
+        url = avatar.url
+        embed.set_thumbnail(url=url)
+        embed.set_footer(text="Sora • Your community's little sky spirit.")
+        try:
+            await channel.send(embed=embed)
+
+        except discord.Forbidden as error:
+            print(error)
+
+        except discord.HTTPException as error:
+            print(error)
+
 async def setup(bot):
     await bot.add_cog(Welcome(bot))
