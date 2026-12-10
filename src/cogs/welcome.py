@@ -84,6 +84,23 @@ class Welcome(commands.Cog):
             else:
                 await interaction.response.send_message(message, ephemeral=True)
 
+    
+    @app_commands.command()
+    @app_commands.guild_only()
+    @app_commands.checks.has_permissions(administrator=True)
+    async def get_welcome(self, interaction: discord.Interaction):
+        try:
+            channel = db.get_welcome_channel(interaction.guild_id)
+            if channel is not None:
+                await interaction.response.send_message(f"Canal de Boas-Vindas: <#{channel}>.", ephemeral=True)
+            else:
+                await interaction.response.send_message(f"Não existe um canal de Boas-Vindas registrado.", ephemeral=True)
+
+        except sqlite3.Error as error:
+            print(error)
+            await interaction.response.send_message(f"Erro na consulta.", ephemeral=True)
+            return        
+
 
     @app_commands.command()
     @app_commands.guild_only()
