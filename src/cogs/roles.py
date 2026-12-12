@@ -33,15 +33,31 @@ class Roles(commands.Cog):
                 await interaction.response.send_message(message, ephemeral=True)
                 return
 
-            cadastro = db.add_role(interaction.guild_id, role_id=role.id, role_type="autorole") 
-            if cadastro:
+            registration = db.add_role(interaction.guild_id, role_id=role.id, role_type="autorole") 
+            if registration:
                 await interaction.response.send_message("Cargo Automático cadastrado. ^-^", ephemeral=True)
             else:
-                await interaction.response.send_message("Erro: Cargo Automático não foi cadastrado. ;-;", ephemeral=True)
+                await interaction.response.send_message("Erro: Este Cargo Automático já foi cadastrado.", ephemeral=True)
 
         except sqlite3.Error as error:
             print(error)
             await interaction.response.send_message("Erro: Cargo Automático não foi cadastrado. ;-;", ephemeral=True)
+
+
+    @app_commands.command(name="remove_autorole", description="Remove um cargo automático do servidor.")
+    @app_commands.guild_only()
+    @app_commands.checks.has_permissions(administrator=True)
+    async def remove_autorole(self, interaction: discord.Interaction, role: discord.Role):
+        try:
+            valid = db.delete_role(interaction.guild_id, role_id=role.id, role_type="autorole")
+            if valid:
+                await interaction.response.send_message("Cargo Automático removido. ^-^", ephemeral=True)
+            else:
+                await interaction.response.send_message("Esse cargo não está configurado como Autorole. ._.", ephemeral=True)
+
+        except sqlite3.Error as error:
+            print(error)
+            await interaction.response.send_message("Erro: Cargo Automático não foi removido. ;-;", ephemeral=True)
 
 
 """     @app_commands.command(name="add_role", description="Adiciona um cargo ao servidor.")
