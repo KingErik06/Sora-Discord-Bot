@@ -1,0 +1,64 @@
+import discord
+import sqlite3
+import database as db
+from discord import app_commands
+from discord.ext import commands
+
+class Roles(commands.Cog):
+    def __init__(self, bot):
+        self.bot = bot
+
+
+    def check_bot_permissions_hierarchy(self, guild: discord.Guild, role: discord.Role):
+        bot_member = guild.me
+        if not bot_member.guild_permissions.manage_roles:
+            message = "Eu não tenho a permissão de gerenciar cargos. ._."
+            return False, message
+
+        if role >= bot_member.top_role:
+            message = "Esse cargo está acima ou no mesmo nível do meu cargo mais alto. ._."
+            return False, message
+                
+        message = "Tudo certo! Permissões verificadas!. ._."
+        return True, message
+    
+
+    @app_commands.command(name="add_autorole", description="Adiciona um cargo automático ao servidor.")
+    @app_commands.guild_only()
+    @app_commands.checks.has_permissions(administrator=True)
+    async def add_autorole(self, interaction: discord.Interaction, role: discord.Role):
+        try:
+            valid, message = self.check_bot_permissions_hierarchy(guild=interaction.guild, role=role)
+            if not valid:
+                await interaction.response.send_message(message, ephemeral=True)
+                return
+
+            cadastro = db.add_role(interaction.guild_id, role_id=role.id, role_type="autorole") 
+            if cadastro:
+                await interaction.response.send_message("Cargo Automático cadastrado. ^-^", ephemeral=True)
+            else:
+                await interaction.response.send_message("Erro: Cargo Automático não foi cadastrado. ;-;", ephemeral=True)
+
+        except sqlite3.Error as error:
+            print(error)
+            await interaction.response.send_message("Erro: Cargo Automático não foi cadastrado. ;-;", ephemeral=True)
+
+
+"""     @app_commands.command(name="add_role", description="Adiciona um cargo ao servidor.")
+    @app_commands.guild_only()
+    @app_commands.checks.has_permissions(administrator=True)
+    async def add_role(self, interaction: discord.Interaction, role: discord.Role):
+
+        try:
+            db.add_role(interaction.guild_id, role_id=role.id, role_type="role")
+
+        except sqlite3.Error as error: 
+            print(error)
+            await interaction.response.send_message("Erro: Cargo não cadastrado. ;-;", ephemeral=True)
+        
+        else:
+            await interaction.response.send_message("Cargo Cadastrado! ^-^", ephemeral=True) """
+
+
+async def setup(bot):
+    await bot.add_cog(Roles(bot))

@@ -13,13 +13,13 @@ if TOKEN is None:
 
 intents = discord.Intents.default()
 intents.message_content = True
-intents.members = True
-
+intents.members = True 
 
 class Sora(commands.Bot):
     async def setup_hook(self):
         init_db()
         await self.load_extension("cogs.welcome")
+        await self.load_extension("cogs.roles")
         guild = discord.Object(id=1177415381770588330)
         
         self.tree.copy_global_to(guild=guild)

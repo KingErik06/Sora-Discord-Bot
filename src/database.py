@@ -11,6 +11,8 @@ def init_db():
         cursor = connection.cursor()
         cursor.execute("""CREATE TABLE IF NOT EXISTS server_settings (
     server_id INTEGER PRIMARY KEY, welcome_channel_id INTEGER)""")
+        cursor.execute("""CREATE TABLE IF NOT EXISTS role_settings (
+        id INTEGER PRIMARY KEY, server_id INTEGER NOT NULL, role_id INTEGER NOT NULL, role_type TEXT NOT NULL, UNIQUE (server_id, role_id, role_type))""")
         connection.commit()
 
     finally:
@@ -18,6 +20,7 @@ def init_db():
             cursor.close()
         if connection is not None:
             connection.close()
+
 
 def set_welcome_channel(server_id, welcome_channel_id):
     connection = None
@@ -42,6 +45,7 @@ def set_welcome_channel(server_id, welcome_channel_id):
         if connection is not None:
             connection.close()
 
+
 def get_welcome_channel(server_id):
     connection = None
     cursor = None
@@ -63,6 +67,7 @@ def get_welcome_channel(server_id):
         if connection is not None:
             connection.close()
 
+
 def delete_welcome_channel(server_id):
     connection = None
     cursor = None
@@ -77,6 +82,73 @@ def delete_welcome_channel(server_id):
     except sqlite3.Error as error:
         print(error)
         raise
+
+    finally:
+        if cursor is not None:
+            cursor.close()
+        if connection is not None:
+            connection.close()
+
+
+def add_role(server_id, role_id, role_type):
+    connection = None
+    cursor = None
+
+    try:
+        connection = sqlite3.connect(DB_PATH)
+        cursor = connection.cursor()
+        cursor.execute("""INSERT INTO role_settings (server_id, role_id, role_type) VALUES (?, ?, ?)""", (server_id, role_id, role_type))
+        connection.commit()
+        return True
+
+    except sqlite3.IntegrityError as error:
+        print(error)
+        connection.rollback()
+        return False
+
+    except sqlite3.Error as error:
+        print(error)
+        raise
+
+    finally:
+        if cursor is not None:
+            cursor.close()
+        if connection is not None:
+            connection.close()
+
+
+def delete_role(server_id, role_id, role_type):
+    connection = None
+    cursor = None
+
+    try:
+        connection = sqlite3.connect(DB_PATH)
+        cursor = connection.cursor()
+        cursor.execute("""DELETE FROM role_settings WHERE server_id = ? AND role_id = ? AND role_type = ?""", (server_id, role_id, role_type))
+        connection.commit()
+        return cursor.rowcount > 0
+
+    except sqlite3.Error as error:
+        print(error)
+        raise
+
+    finally:
+        if cursor is not None:
+            cursor.close()
+        if connection is not None:
+            connection.close()
+
+
+def get_roles(server_id, role_type):
+    connection = None
+    cursor = None
+
+    try:
+        connection = sqlite3.connect(DB_PATH)
+        cursor = connection.cursor()
+        cursor.execute("""SELECT role_id FROM role_settings WHERE server_id = ? AND role_type = ?""", (server_id, role_type))
+        result = cursor.fetchall()
+        return result
 
     finally:
         if cursor is not None:
