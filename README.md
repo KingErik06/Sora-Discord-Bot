@@ -5,7 +5,7 @@ Sora é um bot para Discord desenvolvido em Python,
 com foco em funcionalidades de gerenciamento e
 interação para comunidades.
 
-## ✨ Funcionalidades
+## ✨; Funcionalidades
 
 - Sistema de boas-vindas para novos membros.
 - Mensagens de despedida quando membros saem.
@@ -14,14 +14,21 @@ interação para comunidades.
   as configurações de boas-vindas.
 - Persistência de dados utilizando SQLite.
 
-## 🛠️ Tecnologias
+## 🛠️; Tecnologias
 
 - Python
 - discord.py
 - SQLite
 - python-dotenv
 
-## 📂 Comandos disponíveis
+## ⚙️; Gerenciamento de cargos
+
+- Cadastro de cargos automáticos por servidor.
+- Remoção de cargos automáticos.
+- Listagem dos cargos configurados.
+- Atribuição automática de cargos aos novos membros.
+
+## 📂; Comandos disponíveis
 
 | Comando | Descrição | Permissão |
 | --- | --- | --- |
@@ -29,3 +36,6 @@ interação para comunidades.
 | `/set_welcome` | Define o canal de boas-vindas | Administrador |
 | `/get_welcome` | Consulta o canal configurado | Administrador |
 | `/delete_welcome` | Remove a configuração | Administrador |
+| `/add_autorole` | Configura um cargo automático. | Administrador |
+| `/remove_autorole` | Remove um cargo automático. | Administrador |
+| `/list_autorole` | Lista os cargos automáticos. | Administrador |

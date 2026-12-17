@@ -21,7 +21,41 @@ class Roles(commands.Cog):
                 
         message = "Tudo certo! Permissões verificadas!. ._."
         return True, message
-    
+
+
+    @commands.Cog.listener()
+    async def on_member_join(self, member: discord.Member):
+        try:
+            roles_list = db.get_roles(server_id=member.guild.id, role_type="autorole")
+
+            if not roles_list:
+                return
+            
+            for r in roles_list:
+                try: 
+                    role_id = r[0]
+                    role = member.guild.get_role(role_id)
+
+                    if role is None:
+                        continue
+
+                    valid, message = self.check_bot_permissions_hierarchy(guild=member.guild, role=role)
+
+                    if not valid:
+                        print(message)
+                        continue
+
+                    await member.add_roles(role, reason="autorole")
+
+                except discord.Forbidden as error:
+                    print(f"Sem permissão para atribuir {role.name}: {error}.")
+
+                except discord.HTTPException as error:
+                    print(f"Erro ao atribuir {role.name}: {error}.")
+
+        except sqlite3.Error as error:
+            print(f"Erro ao consultar Autoroles: {error}.")
+
 
     @app_commands.command(name="add_autorole", description="Adiciona um cargo automático ao servidor.")
     @app_commands.guild_only()
