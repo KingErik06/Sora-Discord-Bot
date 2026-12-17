@@ -60,6 +60,38 @@ class Roles(commands.Cog):
             await interaction.response.send_message("Erro: Cargo Automático não foi removido. ;-;", ephemeral=True)
 
 
+    @app_commands.command(name="list_autorole", description="Lista os cargos automáticos do servidor.")
+    @app_commands.guild_only()
+    @app_commands.checks.has_permissions(administrator=True)
+    async def list_autorole(self, interaction: discord.Interaction):
+        try:
+            message = ""
+            roles_list = db.get_roles(server_id=interaction.guild_id,role_type="autorole")
+
+            if not roles_list:
+                await interaction.response.send_message("Não existem Cargos Automáticos cadastrados.",ephemeral=True)
+                return
+
+            for r in roles_list:
+                role_id = r[0]
+                role = interaction.guild.get_role(role_id)
+
+                if role is None:
+                    continue
+
+                message += f"{role.mention}\n"
+
+            if not message:
+                await interaction.response.send_message("Os cargos cadastrados não foram encontrados no servidor", ephemeral=True)
+                return
+
+            await interaction.response.send_message(f"Lista de Cargos Automáticos:\n{message}", ephemeral=True)
+
+        except sqlite3.Error as error:
+            print(error)
+            await interaction.response.send_message("Erro ao consultar os Cargos Automáticos.", ephemeral=True)
+
+
 """     @app_commands.command(name="add_role", description="Adiciona um cargo ao servidor.")
     @app_commands.guild_only()
     @app_commands.checks.has_permissions(administrator=True)
