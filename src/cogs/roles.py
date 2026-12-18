@@ -223,6 +223,11 @@ class Roles(commands.Cog):
             view = SelfRolesView(roles)
             await interaction.response.send_message("Escolha os cargos que deseja receber ou remover!", view=view)
 
+            message = await interaction.original_response()
+
+            db.set_role_menu(
+                server_id=interaction.guild_id, channel_id=message.channel.id, message_id=message.id)
+
         except sqlite3.Error as error:
             print(error)
             

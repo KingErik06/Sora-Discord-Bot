@@ -1,8 +1,10 @@
 import os
 import discord
+import database as db
 from database import init_db
 from discord.ext import commands
 from dotenv import load_dotenv
+from cogs.views.self_roles import SelfRolesView
 
 
 load_dotenv()
@@ -27,7 +29,37 @@ class Sora(commands.Bot):
     
         self.tree.clear_commands(guild=None)
         await self.tree.sync()
-        
+
+        self.loop.create_task(self.restore_role_views())
+
+    async def restore_role_views(self):
+        await self.wait_until_ready()
+
+        for guild in self.guilds:
+            menu_data = db.get_role_menu(guild.id)
+
+            if menu_data is None:
+                continue
+
+            channel_id, message_id = menu_data
+            roles_list = db.get_roles(server_id=guild.id, role_type="self_role")
+
+            if not roles_list:
+                continue
+
+            roles = []
+            for r in roles_list:
+                role = guild.get_role(r[0])
+
+                if role is not None:
+                    roles.append(role)
+
+            if not roles:
+                continue
+
+            view = SelfRolesView(roles)
+            self.add_view(view, message_id=message_id)
+
 
 bot = Sora(command_prefix='!', intents=intents)
 

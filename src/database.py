@@ -13,6 +13,7 @@ def init_db():
     server_id INTEGER PRIMARY KEY, welcome_channel_id INTEGER)""")
         cursor.execute("""CREATE TABLE IF NOT EXISTS role_settings (
         id INTEGER PRIMARY KEY, server_id INTEGER NOT NULL, role_id INTEGER NOT NULL, role_type TEXT NOT NULL, UNIQUE (server_id, role_id, role_type))""")
+        cursor.execute("""CREATE TABLE IF NOT EXISTS role_menu_settings (server_id INTEGER PRIMARY KEY, channel_id INTEGER NOT NULL, message_id INTEGER NOT NULL)""")
         connection.commit()
 
     finally:
@@ -38,6 +39,52 @@ def set_welcome_channel(server_id, welcome_channel_id):
         if connection is not None:
             connection.rollback()
         raise
+
+    finally:
+        if cursor is not None:
+            cursor.close()
+        if connection is not None:
+            connection.close()
+
+
+def set_role_menu(server_id: int, channel_id: int, message_id: int):
+    connection = None
+    cursor = None
+
+    try:
+        connection = sqlite3.connect(DB_PATH)
+        cursor = connection.cursor()
+        cursor.execute(
+            """INSERT INTO role_menu_settings (server_id, channel_id, message_id) VALUES (?, ?, ?) ON CONFLICT (server_id) DO UPDATE SET channel_id = excluded.channel_id, message_id = excluded.message_id""", (server_id, channel_id, message_id))
+        connection.commit()
+
+    except sqlite3.Error as error:
+        print(error)
+        if connection is not None:
+            connection.rollback()
+        raise
+
+    finally:
+        if cursor is not None:
+            cursor.close()
+        if connection is not None:
+            connection.close()
+
+
+def get_role_menu(server_id: int):
+    connection = None
+    cursor = None
+
+    try:
+        connection = sqlite3.connect(DB_PATH)
+        cursor = connection.cursor()
+        cursor.execute("""
+            SELECT channel_id, message_id FROM role_menu_settings WHERE server_id = ?""", (server_id,))
+        result = cursor.fetchone()
+        if result is None:
+            return None
+        else:
+            return result
 
     finally:
         if cursor is not None:

@@ -12,10 +12,11 @@ class AddRolesSelect(discord.ui.Select):
         roles = roles[:25]
 
         options = [discord.SelectOption(label=role.name, value=str(role.id)) for role in roles]
-        super().__init__(placeholder="Escolha os cargos que deseja receber!", min_values=1, max_values=len(options), options=options)
+        super().__init__(placeholder="Escolha os cargos que deseja receber!", min_values=1, max_values=len(options), options=options, custom_id="self_roles:add")
 
     async def callback(self, interaction: discord.Interaction):
         try:
+            await interaction.response.defer(ephemeral=True)
             member = interaction.user 
             selected_roles = []
 
@@ -26,19 +27,19 @@ class AddRolesSelect(discord.ui.Select):
                     selected_roles.append(role)
 
             if not selected_roles:
-                await interaction.response.send_message("Nenhum cargo válido foi encontrado. ._.", ephemeral=True)
+                await interaction.followup.send("Nenhum cargo válido foi encontrado. ._.", ephemeral=True)
                 return
 
             await member.add_roles(*selected_roles)
-            await interaction.response.send_message("Os seus Cargos foram atribuídos! UwU.", ephemeral=True)
+            await interaction.followup.send("Os seus Cargos foram atribuídos! UwU.", ephemeral=True)
 
         except discord.Forbidden as error:
             print(error)
-            await interaction.response.send_message("Erro: Não tenho permissão para gerenciar esses cargos. ._.", ephemeral=True)
+            await interaction.followup.send("Erro: Não tenho permissão para gerenciar esses cargos. ._.", ephemeral=True)
 
         except discord.HTTPException as error:
             print(error)
-            await interaction.response.send_message("Erro: Falha na API.", ephemeral=True)
+            await interaction.followup.send("Erro: Falha na API.", ephemeral=True)
 
 
 class RemoveRolesSelect(discord.ui.Select):
@@ -46,10 +47,11 @@ class RemoveRolesSelect(discord.ui.Select):
         roles = roles[:25]
 
         options = [discord.SelectOption(label=role.name, value=str(role.id)) for role in roles]
-        super().__init__(placeholder="Escolha os cargos que deseja remover!", min_values=1, max_values=len(options), options=options)
+        super().__init__(placeholder="Escolha os cargos que deseja remover!", min_values=1, max_values=len(options), options=options, custom_id="self_roles:remove")
 
     async def callback(self, interaction: discord.Interaction):
         try:
+            await interaction.response.defer(ephemeral=True)
             member = interaction.user
             selected_roles = []
 
@@ -60,16 +62,16 @@ class RemoveRolesSelect(discord.ui.Select):
                     selected_roles.append(role)
 
             if not selected_roles:
-                await interaction.response.send_message("Nenhum cargo válido foi encontrado. ._.", ephemeral=True)
+                await interaction.followup.send("Nenhum cargo válido foi encontrado. ._.", ephemeral=True)
                 return
 
             await member.remove_roles(*selected_roles)
-            await interaction.response.send_message("Os seus Cargos foram removidos! UwU.", ephemeral=True)
+            await interaction.followup.send("Os seus Cargos foram removidos! UwU.", ephemeral=True)
 
         except discord.Forbidden as error:
             print(error)
-            await interaction.response.send_message("Erro: Não tenho permissão para gerenciar esses cargos. ._.", ephemeral=True)
+            await interaction.followup.send("Erro: Não tenho permissão para gerenciar esses cargos. ._.", ephemeral=True)
 
         except discord.HTTPException as error:
             print(error)
-            await interaction.response.send_message("Erro: Falha na API.", ephemeral=True)
+            await interaction.followup.send("Erro: Falha na API.", ephemeral=True)
