@@ -27,6 +27,8 @@ interação para comunidades.
 - Remoção de cargos automáticos.
 - Listagem dos cargos configurados.
 - Atribuição automática de cargos aos novos membros.
+- Cadastro de cargos selecionáveis pelos membros.
+- Gerenciamento de Self Roles.
 
 ## 📂; Comandos disponíveis
 
@@ -39,3 +41,6 @@ interação para comunidades.
 | `/add_autorole` | Configura um cargo automático. | Administrador |
 | `/remove_autorole` | Remove um cargo automático. | Administrador |
 | `/list_autorole` | Lista os cargos automáticos. | Administrador |
+| `/add_role` | Cadastra um cargo selecionável. | Administrador |
+| `/remove_role` | Remove um cargo selecionável. | Administrador |
+| `/list_roles` | Lista os cargos selecionáveis. | Administrador |
