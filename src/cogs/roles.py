@@ -126,20 +126,74 @@ class Roles(commands.Cog):
             await interaction.response.send_message("Erro ao consultar os Cargos Automáticos.", ephemeral=True)
 
 
-"""     @app_commands.command(name="add_role", description="Adiciona um cargo ao servidor.")
+    @app_commands.command(name="add_role", description="Adiciona um cargo selecionável ao servidor.")
     @app_commands.guild_only()
     @app_commands.checks.has_permissions(administrator=True)
     async def add_role(self, interaction: discord.Interaction, role: discord.Role):
-
         try:
-            db.add_role(interaction.guild_id, role_id=role.id, role_type="role")
+            valid, message = self.check_bot_permissions_hierarchy(guild=interaction.guild, role=role)
+            if not valid:
+                await interaction.response.send_message(message, ephemeral=True)
+                return
 
-        except sqlite3.Error as error: 
+            registration = db.add_role(interaction.guild_id, role_id=role.id, role_type="self_role")
+            if registration:
+                await interaction.response.send_message("Cargo Selecionável cadastrado. ^-^", ephemeral=True)
+
+            else:
+                await interaction.response.send_message("Erro: Este Cargo já foi cadastrado.", ephemeral=True)
+
+        except sqlite3.Error as error:
             print(error)
-            await interaction.response.send_message("Erro: Cargo não cadastrado. ;-;", ephemeral=True)
-        
-        else:
-            await interaction.response.send_message("Cargo Cadastrado! ^-^", ephemeral=True) """
+            await interaction.response.send_message("Erro: Cargo Selecionável não cadastrado. ;-;", ephemeral=True)
+
+
+    @app_commands.command(name="remove_role", description="Remove um cargo selecionável do servidor.")
+    @app_commands.guild_only()
+    @app_commands.checks.has_permissions(administrator=True)
+    async def remove_role(self, interaction: discord.Interaction, role: discord.Role):
+        try:
+            valid = db.delete_role(interaction.guild_id, role_id=role.id, role_type="self_role")
+            if valid:
+                await interaction.response.send_message("Cargo selecionável removido! ^-^", ephemeral=True)
+            else:
+                await interaction.response.send_message("Esse cargo não está cadastrado como Self Role. ._.", ephemeral=True)
+
+        except sqlite3.Error as error:
+            print(error)
+            await interaction.response.send_message("Erro: Cargo selecionável não removido.", ephemeral=True)
+
+
+    @app_commands.command(name="list_roles", description="Lista os cargos selecionáveis do servidor.")
+    @app_commands.guild_only()
+    @app_commands.checks.has_permissions(administrator=True)
+    async def list_roles(self, interaction: discord.Interaction):
+        try:
+            message = ""
+            roles_list = db.get_roles(server_id=interaction.guild_id, role_type="self_role")
+
+            if not roles_list:
+                await interaction.response.send_message("Não existem Cargos Selecionáveis cadastrados.", ephemeral=True)
+                return
+
+            for r in roles_list:
+                role_id = r[0]
+                role = interaction.guild.get_role(role_id)
+
+                if role is None:
+                    continue
+
+                message += f"{role.mention}\n"
+
+            if not message:
+                await interaction.response.send_message("Os cargos cadastrados não foram encontrados no servidor.", ephemeral=True)
+                return
+
+            await interaction.response.send_message(f"Lista de Cargos Selecionáveis:\n{message}", ephemeral=True)
+
+        except sqlite3.Error as error:
+            print(error)
+            await interaction.response.send_message("Erro ao consultar os Cargos Selecionáveis.", ephemeral=True)
 
 
 async def setup(bot):
