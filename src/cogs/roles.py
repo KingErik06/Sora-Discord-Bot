@@ -3,6 +3,7 @@ import sqlite3
 import database as db
 from discord import app_commands
 from discord.ext import commands
+from cogs.views.self_roles import SelfRolesView
 
 class Roles(commands.Cog):
     def __init__(self, bot):
@@ -195,6 +196,36 @@ class Roles(commands.Cog):
             print(error)
             await interaction.response.send_message("Erro ao consultar os Cargos Selecionáveis.", ephemeral=True)
 
+
+    @app_commands.command(name="setup_roles", description="Consulta os cargos selecionáveis.")
+    @app_commands.guild_only()
+    @app_commands.checks.has_permissions(administrator=True)
+    async def setup_roles(self, interaction: discord.Interaction):
+        try:
+            roles_list = db.get_roles(server_id=interaction.guild_id, role_type="self_role")
+
+            if not roles_list:
+                await interaction.response.send_message("Lista vazia.", ephemeral=True)
+                return
+
+            roles = []
+            for r in roles_list:
+                role_id = r[0]
+                role = interaction.guild.get_role(role_id)
+
+                if role is not None:
+                    roles.append(role)
+
+            if not roles:
+                await interaction.response.send_message("Lista vazia.", ephemeral=True)
+                return
+
+            view = SelfRolesView(roles)
+            await interaction.response.send_message("Escolha os cargos que deseja receber ou remover!", view=view)
+
+        except sqlite3.Error as error:
+            print(error)
+            
 
 async def setup(bot):
     await bot.add_cog(Roles(bot))
